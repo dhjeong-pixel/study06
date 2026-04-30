@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>쇼핑 리스트</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 480px;
+      height: fit-content;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 28px 24px 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header .stats {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .input-area {
+      padding: 20px 24px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-area input {
+      flex: 1;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-area input:focus {
+      border-color: #667eea;
+    }
+
+    .input-area input::placeholder {
+      color: #bbb;
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover {
+      opacity: 0.9;
+    }
+
+    .btn-add:active {
+      transform: scale(0.97);
+    }
+
+    .filter-bar {
+      padding: 12px 24px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .filter-btn {
+      border: 1.5px solid #e0e0e0;
+      background: white;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+      color: #666;
+    }
+
+    .filter-btn.active {
+      background: #667eea;
+      border-color: #667eea;
+      color: white;
+      font-weight: 600;
+    }
+
+    .list {
+      list-style: none;
+      padding: 8px 0;
+      min-height: 60px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 24px;
+      gap: 12px;
+      transition: background-color 0.15s;
+    }
+
+    .list-item:hover {
+      background: #fafafa;
+    }
+
+    .list-item.checked .item-text {
+      text-decoration: line-through;
+      color: #bbb;
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #d0d0d0;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, border-color 0.2s;
+      background: none;
+      padding: 0;
+    }
+
+    .checkbox:focus-visible {
+      outline: 2px solid #667eea;
+      outline-offset: 2px;
+    }
+
+    .list-item.checked .checkbox {
+      background: #667eea;
+      border-color: #667eea;
+    }
+
+    .checkbox-icon {
+      display: none;
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .list-item.checked .checkbox-icon {
+      display: block;
+    }
+
+    .item-text {
+      flex: 1;
+      font-size: 15px;
+      color: #333;
+      word-break: break-word;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #ccc;
+      font-size: 18px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.2s, background-color 0.2s;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      color: #e74c3c;
+      background: #fff0f0;
+    }
+
+    .btn-delete:focus-visible {
+      outline: 2px solid #e74c3c;
+      outline-offset: 2px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 24px;
+      color: #bbb;
+      font-size: 15px;
+    }
+
+    .footer {
+      padding: 14px 24px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer span {
+      font-size: 13px;
+      color: #999;
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      color: #e74c3c;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+
+    .btn-clear:hover {
+      background: #fff0f0;
+    }
+
+    .btn-clear:disabled {
+      color: #ddd;
+      cursor: default;
+      background: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>쇼핑 리스트</h1>
+      <div class="stats" id="stats" aria-live="polite">항목 없음</div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="itemInput" placeholder="아이템 입력..." maxlength="80"
+             aria-label="새 아이템 입력" />
+      <button type="button" class="btn-add" id="btnAdd">추가</button>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="필터">
+      <button type="button" class="filter-btn active" data-filter="all">전체</button>
+      <button type="button" class="filter-btn" data-filter="active">미완료</button>
+      <button type="button" class="filter-btn" data-filter="done">완료</button>
+    </div>
+
+    <ul class="list" id="list" aria-label="쇼핑 리스트"></ul>
+
+    <div class="footer">
+      <span id="footerCount" aria-live="polite"></span>
+      <button type="button" class="btn-clear" id="clearBtn">완료 항목 삭제</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://hdpulhpfyznrziqxxqfr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhkcHVsaHBmeXpucnppcXh4cWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0ODcxOTEsImV4cCI6MjA5MzA2MzE5MX0.MzTMQ404Bbq2tWrajOt1fg6QNUTWz310-TW9j2XgW2E';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let items = [];
+    let filter = 'all';
+
+    async function loadItems() {
+      const { data, error } = await db
+        .from('shopping_items')
+        .select('*')
+        .order('created_at', { ascending: true });
+      if (error) { console.error(error); return []; }
+      return data;
+    }
+
+    async function addItem() {
+      const input = document.getElementById('itemInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const { data, error } = await db
+        .from('shopping_items')
+        .insert({ text })
+        .select()
+        .single();
+      if (error) { console.error(error); return; }
+      items.push(data);
+      input.value = '';
+      render();
+      input.focus();
+    }
+
+    async function toggleItem(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const { error } = await db
+        .from('shopping_items')
+        .update({ checked: !item.checked })
+        .eq('id', id);
+      if (error) { console.error(error); return; }
+      item.checked = !item.checked;
+      render();
+    }
+
+    async function deleteItem(id) {
+      const { error } = await db
+        .from('shopping_items')
+        .delete()
+        .eq('id', id);
+      if (error) { console.error(error); return; }
+      items = items.filter(i => i.id !== id);
+      render();
+    }
+
+    async function clearChecked() {
+      const checkedIds = items.filter(i => i.checked).map(i => i.id);
+      if (checkedIds.length === 0) return;
+      const { error } = await db
+        .from('shopping_items')
+        .delete()
+        .in('id', checkedIds);
+      if (error) { console.error(error); return; }
+      items = items.filter(i => !i.checked);
+      render();
+    }
+
+    function setFilter(f) {
+      filter = f;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === f;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive);
+      });
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      const total = items.length;
+      const done = items.filter(i => i.checked).length;
+      const active = total - done;
+
+      document.getElementById('stats').textContent =
+        total === 0 ? '항목 없음' : `전체 ${total}개 · 완료 ${done}개`;
+
+      document.getElementById('footerCount').textContent =
+        total === 0 ? '' : `미완료 ${active}개`;
+
+      document.getElementById('clearBtn').disabled = done === 0;
+
+      const filtered = items.filter(i => {
+        if (filter === 'active') return !i.checked;
+        if (filter === 'done') return i.checked;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<li><div class="empty">${
+          filter === 'done' ? '완료된 항목이 없어요' :
+          filter === 'active' ? '미완료 항목이 없어요' :
+          '아이템을 추가해 보세요'
+        }</div></li>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => `
+        <li class="list-item ${item.checked ? 'checked' : ''}" data-id="${item.id}">
+          <button type="button" class="checkbox"
+                  role="checkbox"
+                  aria-checked="${item.checked}"
+                  aria-label="${escapeAttr(item.text)} ${item.checked ? '완료됨' : '미완료'}"
+                  data-action="toggle" data-id="${item.id}">
+            <span class="checkbox-icon" aria-hidden="true">✓</span>
+          </button>
+          <span class="item-text">${escapeHtml(item.text)}</span>
+          <button type="button" class="btn-delete"
+                  aria-label="${escapeAttr(item.text)} 삭제"
+                  data-action="delete" data-id="${item.id}">✕</button>
+        </li>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // 이벤트 위임으로 동적 버튼 처리
+    document.getElementById('list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'toggle') toggleItem(id);
+      if (btn.dataset.action === 'delete') deleteItem(id);
+    });
+
+    document.getElementById('btnAdd').addEventListener('click', addItem);
+
+    document.getElementById('itemInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) addItem();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', clearChecked);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+    });
+
+    // 초기화
+    setFilter('all');
+    loadItems().then(data => {
+      items = data;
+      render();
+    });
+  </script>
+</body>
+</html>
